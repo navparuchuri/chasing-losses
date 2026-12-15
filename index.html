@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Chasing Losses at the Chessboard</title>
+<meta name="description" content="A data analysis of 4,253 of my online chess games in Python. I was about twice as likely to stop playing after a win as after a loss, a pattern like the loss-chasing seen in gamblers. By NM Naveen Paruchuri.">
+<meta property="og:title" content="Chasing Losses at the Chessboard">
+<meta property="og:description" content="4,253 Lichess games, analyzed in Python. Do I chase losses the way gamblers do? By NM Naveen Paruchuri.">
+<meta name="claude:search" content="A one-page research write-up by NM Naveen Paruchuri: Chasing Losses at the Chessboard. Analysis of 4,253 of his Lichess UltraBullet games in Python, grouped into 260 sessions, showing he was about twice as likely to stop after a win as after a loss. Light blue design with a bar chart of stop rates by losing streak.">
+<style>
+:root{color-scheme:light;--ink:#1d2433;--soft:#596274;--blue:#0039a6;--lblue:#eaf1fb;--line:#c9d8ee;--mid:#4f78b0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding-inline:max(5vw,18px)}
+h1,h2,h3{line-height:1.12;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(36px,6vw,58px);font-weight:800}
+h2{font-size:clamp(24px,3vw,30px);font-weight:800;margin-top:52px}
+h3{font-size:19px;margin-top:28px}
+p,li{max-width:66ch}
+a{color:var(--blue)}
+a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{padding-block:clamp(44px,8vw,88px) 28px;border-bottom:1px solid var(--line)}
+.kicker{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mid);margin-bottom:12px}
+.by{font-size:18px;color:var(--soft);margin:0}
+.by b{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:center}
+.hero-art svg{width:100%;height:auto;display:block}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}.hero-art{max-width:340px}}
+.big{font-size:clamp(19px,2vw,22px);margin-top:22px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:30px 0 0}
+.stat{background:var(--lblue);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.stat b{display:block;font-size:clamp(28px,4vw,38px);font-weight:800;color:var(--blue);line-height:1.1}
+.stat span{font-size:15px;color:var(--soft)}
+.box{background:var(--lblue);border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin:20px 0}
+.box p:last-child{margin-bottom:0}
+ul{padding-left:22px}
+li{margin-bottom:6px}
+.chart{margin:22px 0 8px}
+.chart svg{width:100%;height:auto;display:block}
+.chart .cap{font-size:15px;color:var(--soft);margin-top:8px}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+td.n{font-variant-numeric:tabular-nums}
+footer{margin-top:64px;padding-block:28px;border-top:1px solid var(--line);color:var(--soft);font-size:15px}
+@media(max-width:620px){.stats{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="hero"><div class="hero-text">
+    <div class="kicker">Data project · Python</div>
+    <h1>Chasing Losses at the Chessboard</h1>
+    <p class="by">By <b>NM Naveen Paruchuri</b></p>
+    <p class="big">After analyzing 4,253 of my online chess games in Python, I found I was about twice as likely to stop playing after a win as after a loss. That's similar to "chasing losses," a pattern seen in gamblers.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 300 270">
+        <rect x="6" y="6" width="288" height="258" rx="18" fill="#eaf1fb" stroke="#c9d8ee"/>
+        <g transform="translate(26,26)">
+          <rect width="108" height="108" rx="6" fill="#fff" stroke="#2f4f80" stroke-width="2"/>
+          <g fill="#4f78b0">
+            <rect x="27" y="0" width="27" height="27"/><rect x="81" y="0" width="27" height="27"/>
+            <rect x="0" y="27" width="27" height="27"/><rect x="54" y="27" width="27" height="27"/>
+            <rect x="27" y="54" width="27" height="27"/><rect x="81" y="54" width="27" height="27"/>
+            <rect x="0" y="81" width="27" height="27"/><rect x="54" y="81" width="27" height="27"/>
+          </g>
+          <text x="54" y="72" text-anchor="middle" font-size="58" fill="#1d2433" font-family="'Segoe UI Symbol','DejaVu Sans','Noto Sans Symbols 2',serif">♚</text>
+        </g>
+        <g font-family="system-ui,-apple-system,'Segoe UI',sans-serif">
+          <text x="152" y="70" font-size="13" font-weight="700" fill="#596274" letter-spacing="1">GAME OVER</text>
+                    <text x="152" y="112" font-size="34" font-weight="800" fill="#b3261e">−6</text>
+          <text x="208" y="112" font-size="15" fill="#596274">rating</text>
+          <rect x="26" y="156" width="248" height="44" rx="22" fill="#0039a6"/>
+          <text x="150" y="184" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">One more game</text>
+          <rect x="26" y="210" width="248" height="38" rx="19" fill="#fff" stroke="#c9d8ee"/>
+          <text x="150" y="234" text-anchor="middle" font-size="15" fill="#8a93a3">Stop playing</text>
+        </g>
+        <path d="M228 170 l0 30 l8 -8 l6 13 l6 -3 l-6 -12 l11 0 z" fill="#fff" stroke="#1d2433" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>4,253</b><span>games analyzed</span></div>
+      <div class="stat"><b>260</b><span>playing sessions</span></div>
+      <div class="stat"><b>2.2×</b><span>as likely to quit after a win</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2>How it started</h2>
+  <p>In July 2026, I attended Yale Young Global Scholars (YYGS) in the Solving Global Challenges session. For my capstone project on mental health, I chose online gambling addiction as my issue.</p>
+  <p>While researching it, I learned about "chasing losses." After a loss, gamblers tend to keep betting to win their money back. After a win, they're more likely to walk away. Many betting apps are designed around this habit, making it easy to place one more bet right after a loss.</p>
+  <p>That sounded familiar. After a loss online, I usually want to play one more chess game right away. I had spent weeks treating loss-chasing as someone else's problem, and I started to wonder if it was mine too.</p>
+  <h2>The question</h2>
+  <p>Would my own chess games show the same pattern as gamblers? Am I more likely to keep playing after a loss, and to stop after a win?</p>
+
+  <h2>The data</h2>
+  <p>4,253 of my rated 15-second (UltraBullet) games on Lichess, from April 2022 to August 2026, including my clock time after every move. I chose this format because it's what I play most.</p>
+
+  <h2>Method</h2>
+  <p>Using Python (pandas), I grouped the games into 260 playing sessions. A break of more than 10 minutes started a new session. For each game, I recorded the result of the game before it and any losing streak leading up to it. Then I compared what happened after wins and after losses in three ways.</p>
+  <ul>
+    <li><b>Performance.</b> My score compared with what the rating gap predicted, which accounts for opponent strength.</li>
+    <li><b>Speed.</b> Seconds per move.</li>
+    <li><b>Stopping.</b> Whether I played again or ended the session.</li>
+  </ul>
+  <p>For each one, I checked whether the difference was bigger than its margin of error, to separate real patterns from random noise.</p>
+
+  <h2>Findings</h2>
+
+  <h3>Losing didn't change how I played</h3>
+  <p>My results after a loss, measured against what the ratings predicted, weren't meaningfully different from my results after a win. The gap was within the margin of error. My speed stayed at 0.34 seconds per move either way. There was no sign of "tilt," the frustration that makes players worse after losing.</p>
+
+  <h3>Losing changed when I stopped</h3>
+  <p>I ended a session after 7.6% of wins but only 3.4% of losses, so I was 2.2 times as likely to quit after winning. That gap is about six times the margin of error.</p>
+
+  <div class="chart" role="img" aria-label="Bar chart of how often I stopped playing after each result. After a win or draw, 7.4 percent. After one loss in a row, 4.4 percent. After two losses, 1.7 percent. After three losses, 2.6 percent. After four or more losses, 2.1 percent.">
+    <svg viewBox="0 0 640 300" aria-hidden="true">
+      <g font-family="system-ui,sans-serif" font-size="14" fill="#596274">
+        <line x1="40" y1="250" x2="630" y2="250" stroke="#c9d8ee"/>
+        <!-- scale: 8% = 200px; y=250-v*25 -->
+        <rect x="60"  y="65"  width="80" height="185" rx="6" fill="#0039a6"/>
+        <rect x="175" y="140" width="80" height="110" rx="6" fill="#4f78b0"/>
+        <rect x="290" y="207.5" width="80" height="42.5" rx="6" fill="#4f78b0"/>
+        <rect x="405" y="185" width="80" height="65" rx="6" fill="#4f78b0"/>
+        <rect x="520" y="197.5" width="80" height="52.5" rx="6" fill="#4f78b0"/>
+        <g font-weight="700" fill="#1d2433" font-size="16" text-anchor="middle">
+          <text x="100" y="56">7.4%</text><text x="215" y="131">4.4%</text><text x="330" y="198">1.7%</text><text x="445" y="176">2.6%</text><text x="560" y="188">2.1%</text>
+        </g>
+        <g text-anchor="middle">
+          <text x="100" y="272">Win or draw</text><text x="215" y="272">1 loss</text><text x="330" y="272">2 losses</text><text x="445" y="272">3 losses</text><text x="560" y="272">4+ losses</text>
+          <text x="100" y="291" font-size="12">2,861 games</text><text x="215" y="291" font-size="12">846 games</text><text x="330" y="291" font-size="12">288 games</text><text x="445" y="291" font-size="12">115 games</text><text x="560" y="291" font-size="12">143 games</text>
+        </g>
+        <text x="40" y="20" fill="#1d2433" font-weight="700" font-size="15">How often I stopped playing, by the game I just played</text>
+      </g>
+    </svg>
+    <p class="cap">The first bar includes draws, so it differs slightly from the 7.6% for wins alone. The 3-loss and 4+ bars rest on only a few stops each, so the differences between them aren't significant.</p>
+  </div>
+
+  <p>After two straight losses, I stopped only about once in 50 games. Beyond that, the rate levels off.</p>
+
+  <h3>Checking the result</h3>
+  <p>Some sessions were arena tournaments, which end at a set time no matter how I'm doing. To make sure those weren't causing the pattern, I reran the analysis with only casual sessions. I stopped after 15.6% of wins and 7.2% of losses. That's the same 2.2× ratio.</p>
+
+  <h2>What it means</h2>
+  <div class="box">
+    <p>Losing didn't change how I played, but it did change whether I kept playing. That's the same loss-chasing I studied for my YYGS capstone, and it showed up in my own data. The "one more game" feeling is real and measurable.</p>
+    <p>I started with a psychology question about how losing shapes people's choices, and I needed math to answer it. Ratings told me how I should have done, and statistics told a real pattern from luck. That's the kind of work I want to keep doing.</p>
+  </div>
+
+  <h2>Limits</h2>
+  <ul>
+    <li>One player in one very fast format, so it reflects my habits, not everyone's.</li>
+    <li>The data shows a pattern but can't prove its cause.</li>
+  </ul>
+
+  <h2>Next</h2>
+  <p>Does the pattern hold in slower games, where there's more time to think before playing again?</p>
+
+</main>
+
+<footer>
+  <div class="wrap">NM Naveen Paruchuri · Data from my own Lichess account · Analyzed in Python (pandas)</div>
+</footer>
+
+</body>
+</html>
